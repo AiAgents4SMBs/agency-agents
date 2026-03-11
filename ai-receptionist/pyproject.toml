@@ -1,0 +1,99 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-receptionist"
+version = "1.0.0"
+description = "AI-powered inbound call receptionist for small businesses"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "AI Receptionist", email = "hello@ai-receptionist.dev" }
+]
+keywords = ["ai", "receptionist", "twilio", "voice", "appointments", "sms"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    # Web framework
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "websockets>=13.0",
+    "python-multipart>=0.0.12",
+
+    # Telephony
+    "twilio>=9.3.0",
+
+    # AI/LLM
+    "anthropic>=0.40.0",
+
+    # Speech (using direct WebSocket for Deepgram — SDK-version independent)
+    "websockets>=13.0",
+    "elevenlabs>=1.13.0",
+
+    # Database
+    "sqlalchemy>=2.0.0",
+    "aiosqlite>=0.20.0",
+
+    # HTTP client
+    "httpx>=0.27.0",
+    "aiohttp>=3.10.0",
+
+    # Config & CLI
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "click>=8.1.0",
+    "rich>=13.9.0",
+    "python-dotenv>=1.0.0",
+
+    # Google Calendar
+    "google-auth>=2.35.0",
+    "google-auth-oauthlib>=1.2.0",
+    "google-api-python-client>=2.154.0",
+
+    # Utilities
+    "pytz>=2024.2",
+    "python-dateutil>=2.9.0",
+    "phonenumbers>=8.13.0",
+    "jinja2>=3.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "httpx>=0.27.0",
+    "respx>=0.21.0",
+    "faker>=33.0.0",
+    "freezegun>=1.5.0",
+]
+
+[project.scripts]
+ai-receptionist = "ai_receptionist.cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ai_receptionist"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+    "--cov=ai_receptionist",
+    "--cov-report=term-missing",
+    "--cov-report=html:htmlcov",
+    "-v",
+]
+
+[tool.coverage.run]
+source = ["src/ai_receptionist"]
+omit = ["*/tests/*", "*/__init__.py"]

@@ -1,0 +1,31 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY pyproject.toml .
+RUN pip install --no-cache-dir -e .
+
+# Copy application source
+COPY src/ ./src/
+
+# Create data directory for SQLite
+RUN mkdir -p /data
+
+# Set environment variable for DB path
+ENV DATABASE_URL=sqlite+aiosqlite:////data/receptionist.db
+
+# Expose port
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import httpx; httpx.get('http://localhost:8000/health').raise_for_status()"
+
+# Run the server
+CMD ["uvicorn", "ai_receptionist.main:app", "--host", "0.0.0.0", "--port", "8000"]
